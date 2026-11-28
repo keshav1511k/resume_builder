@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Skill</title>
+</head>
+
+<body>
+
+    <h1>Add Skill</h1>
+
+    <h2>{{ resume.title }}</h2>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">
+            Save Skill
+        </button>
+
+    </form>
+
+    <br>
+
+    <a href="{% url 'edit_resume' resume.id %}">
+        Back to Resume
+    </a>
+
+</body>
+</html>

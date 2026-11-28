@@ -1,0 +1,1830 @@
+{% extends 'main.html' %}
+
+{% load static %}
+
+{% block title %}Edit {{ resume.title }} — ResumeCraft{% endblock %}
+
+{% block links %}
+<link rel="stylesheet" href="{% static 'css/resume_editor.css' %}">
+<link rel="stylesheet" href="{% static 'css/resume_templates.css' %}">
+{% endblock %}
+
+{% block layout %}
+
+<!-- =========================
+     PART 1: TOP NAVIGATION BAR
+========================== -->
+
+<header class="editor-topbar">
+    <div class="editor-topbar-left">
+        <a href="{% url 'dashboard' %}" class="brand-lockup">
+            <span class="brand-mark">R</span>
+            <span class="brand-text">ResumeCraft</span>
+        </a>
+
+        <div class="editor-title-meta">
+            <span class="editor-resume-name">{{ resume.title }}</span>
+            <span class="template-badge" id="active-template-badge">
+                Template: {{ resume.get_template_display }}
+            </span>
+            <span class="editor-save-status" id="editor-save-status">
+                Saved in database
+            </span>
+        </div>
+    </div>
+
+    <div class="editor-topbar-actions">
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary btn-sm">
+            Back to Dashboard
+        </a>
+        <a href="{% url 'ai_assistant' resume.id %}" class="btn btn-secondary btn-sm">
+            AI &amp; ATS Assistant
+        </a>
+        <a href="{% url 'preview_resume' resume.id %}" class="btn btn-secondary btn-sm">
+            Final Preview
+        </a>
+        <a href="{% url 'download_resume_pdf' resume.id %}" class="btn btn-primary btn-sm">
+            Download PDF
+        </a>
+    </div>
+</header>
+
+<div class="editor-container">
+
+
+    <!-- =========================
+         PART 2 & 3: TWO COLUMN LAYOUT
+    ========================== -->
+
+    <div class="editor-layout">
+
+
+        <!-- =================================
+             LEFT PANEL - RESUME EDITOR
+        ================================== -->
+
+        <div class="editor-column">
+
+            <nav class="editor-section-pills" aria-label="Resume sections">
+                <a href="#section-template" class="section-pill-link is-active" data-section-target="section-template">Template</a>
+                <a href="#section-personal" class="section-pill-link" data-section-target="section-personal">Personal &amp; Summary</a>
+                <a href="#section-education" class="section-pill-link" data-section-target="section-education">Education</a>
+                <a href="#section-experience" class="section-pill-link" data-section-target="section-experience">Experience</a>
+                <a href="#section-projects" class="section-pill-link" data-section-target="section-projects">Projects</a>
+                <a href="#section-skills" class="section-pill-link" data-section-target="section-skills">Skills</a>
+                <a href="#section-certifications" class="section-pill-link" data-section-target="section-certifications">Certifications</a>
+            </nav>
+
+
+            <!-- =========================
+                 RESUME TEMPLATE SELECTOR
+            ========================== -->
+
+            <section class="editor-section is-active" id="section-template">
+
+                <div class="section-header">
+
+                    <h2>Resume Template</h2>
+
+                </div>
+
+                <p class="live-editor-info">
+                    Choose a visual template. The live preview updates immediately; click Save Template to persist your choice.
+                </p>
+
+                <form method="POST" id="template-form">
+
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_template">
+
+                    {% if template_form.template.errors %}
+                        {{ template_form.template.errors }}
+                    {% endif %}
+
+                    <div class="template-grid">
+
+                        {% for option in template_options %}
+
+                            <label
+                                class="template-card {% if resume.template == option.key %}is-selected{% endif %}"
+                                data-template-card="{{ option.key }}"
+                            >
+
+                                <input
+                                    type="radio"
+                                    name="template"
+                                    value="{{ option.key }}"
+                                    class="template-radio"
+                                    data-template-name="{{ option.name }}"
+                                    {% if resume.template == option.key %}checked{% endif %}
+                                >
+
+                                <div class="template-thumb template-thumb-{{ option.key }}" aria-hidden="true">
+                                    <div class="thumb-header"></div>
+                                    <div class="thumb-line thumb-line-title"></div>
+                                    <div class="thumb-line"></div>
+                                    <div class="thumb-line thumb-line-short"></div>
+                                    <div class="thumb-line thumb-line-title"></div>
+                                    <div class="thumb-line"></div>
+                                </div>
+
+                                <div class="template-card-title">
+                                    {{ option.name }}
+                                </div>
+
+                                <div class="template-card-desc">
+                                    {{ option.description }}
+                                </div>
+
+                            </label>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            Save Template
+                        </button>
+                    </div>
+
+                </form>
+
+            </section>
+
+
+            <!-- =========================
+                 PERSONAL INFORMATION
+            ========================== -->
+
+            <section class="editor-section" id="section-personal">
+
+                <div class="section-header">
+
+                    <h2>Personal Information</h2>
+
+                </div>
+
+
+                <form method="POST">
+
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_resume">
+
+                    <!-- Resume Title -->
+
+                    <div class="form-group">
+
+                        <label for="{{ form.title.id_for_label }}">
+                            Resume Title
+                        </label>
+
+                        {{ form.title }}
+
+                        {% if form.title.errors %}
+                            {{ form.title.errors }}
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Full Name -->
+
+                    <div class="form-group">
+
+                        <label for="{{ form.full_name.id_for_label }}">
+                            Full Name
+                        </label>
+
+                        {{ form.full_name }}
+
+                        {% if form.full_name.errors %}
+                            {{ form.full_name.errors }}
+                        {% endif %}
+
+                    </div>
+
+
+                    <div class="form-grid">
+
+
+                        <!-- Email -->
+
+                        <div class="form-group">
+
+                            <label for="{{ form.email.id_for_label }}">
+                                Email
+                            </label>
+
+                            {{ form.email }}
+
+                            {% if form.email.errors %}
+                                {{ form.email.errors }}
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- Phone -->
+
+                        <div class="form-group">
+
+                            <label for="{{ form.phone.id_for_label }}">
+                                Phone
+                            </label>
+
+                            {{ form.phone }}
+
+                            {% if form.phone.errors %}
+                                {{ form.phone.errors }}
+                            {% endif %}
+
+                        </div>
+
+
+                    </div>
+
+
+                    <!-- Location -->
+
+                    <div class="form-group">
+
+                        <label for="{{ form.location.id_for_label }}">
+                            Location
+                        </label>
+
+                        {{ form.location }}
+
+                        {% if form.location.errors %}
+                            {{ form.location.errors }}
+                        {% endif %}
+
+                    </div>
+
+
+                    <div class="form-grid">
+
+
+                        <!-- LinkedIn -->
+
+                        <div class="form-group">
+
+                            <label for="{{ form.linkedin.id_for_label }}">
+                                LinkedIn
+                            </label>
+
+                            {{ form.linkedin }}
+
+                            {% if form.linkedin.errors %}
+                                {{ form.linkedin.errors }}
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- GitHub -->
+
+                        <div class="form-group">
+
+                            <label for="{{ form.github.id_for_label }}">
+                                GitHub
+                            </label>
+
+                            {{ form.github }}
+
+                            {% if form.github.errors %}
+                                {{ form.github.errors }}
+                            {% endif %}
+
+                        </div>
+
+
+                    </div>
+
+
+                    <!-- Portfolio -->
+
+                    <div class="form-group">
+
+                        <label for="{{ form.portfolio.id_for_label }}">
+                            Portfolio
+                        </label>
+
+                        {{ form.portfolio }}
+
+                        {% if form.portfolio.errors %}
+                            {{ form.portfolio.errors }}
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Summary -->
+
+                    <div class="form-group">
+
+                        <label for="{{ form.summary.id_for_label }}">
+                            Professional Summary
+                        </label>
+
+                        <div class="ai-inline-bar">
+                            <input
+                                type="text"
+                                id="ai-inline-target-role"
+                                placeholder="Target role (optional, e.g., Backend Engineer)"
+                            >
+                            <button
+                                type="button"
+                                id="ai-generate-summary-btn"
+                                class="btn btn-secondary"
+                                data-url="{% url 'generate_ai_summary_api' resume.id %}"
+                            >
+                                Generate Summary
+                            </button>
+                        </div>
+                        <p id="ai-summary-status" class="helptext" hidden></p>
+
+                        {{ form.summary }}
+
+                        {% if form.summary.errors %}
+                            {{ form.summary.errors }}
+                        {% endif %}
+
+                    </div>
+
+
+                    <button type="submit" class="btn btn-primary">
+                        Save Personal Information
+                    </button>
+
+                </form>
+
+            </section>
+
+
+            <!-- ==========================================
+                EDUCATION
+                ========================================== -->
+
+            <section class="editor-section" id="section-education">
+
+                <div class="section-header">
+
+                    <h2>Education</h2>
+
+                    <button
+                        type="button"
+                        id="add-education-btn"
+                        class="btn btn-primary"
+                    >
+                        + Add Education
+                    </button>
+
+                </div>
+
+
+                <!-- ==========================================
+                    EDUCATION LIVE PREVIEW EDITOR
+                    ========================================== -->
+
+                <div class="education-live-editor">
+
+                    <h3 id="education-form-title">
+                        {% if editing_education_id %}
+                            Edit Education
+                        {% else %}
+                            Add Education
+                        {% endif %}
+                    </h3>
+
+                    <p class="live-editor-info">
+                        Enter education information below.
+                        The resume preview updates automatically.
+                    </p>
+
+
+                    <!-- ==========================================
+                        SAVE / EDIT EDUCATION FORM
+                        ========================================== -->
+
+                    <form method="POST" id="education-form">
+
+                        {% csrf_token %}
+
+                        <!-- Tells Django which action to perform -->
+
+                        <input
+                            type="hidden"
+                            name="action"
+                            id="education-action"
+                            value="{% if editing_education_id %}edit_education{% else %}add_education{% endif %}"
+                        >
+
+                        <input
+                            type="hidden"
+                            name="education_id"
+                            id="education-id"
+                            value="{{ editing_education_id|default_if_none:'' }}"
+                        >
+
+                        {% if education_form.non_field_errors %}
+                            {{ education_form.non_field_errors }}
+                        {% endif %}
+
+
+                        <div class="form-grid">
+
+                            <!-- Degree -->
+
+                            <div class="form-group">
+
+                                <label for="education-degree">
+                                    Degree
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="degree"
+                                    id="education-degree"
+                                    placeholder="B.Tech"
+                                    value="{% if education_form.is_bound %}{{ education_form.degree.value|default_if_none:'' }}{% endif %}"
+                                >
+
+                                {% if education_form.degree.errors %}
+                                    {{ education_form.degree.errors }}
+                                {% endif %}
+
+                            </div>
+
+
+                            <!-- Institution -->
+
+                            <div class="form-group">
+
+                                <label for="education-institution">
+                                    Institution
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="institution"
+                                    id="education-institution"
+                                    placeholder="Chandigarh University"
+                                    value="{% if education_form.is_bound %}{{ education_form.institution.value|default_if_none:'' }}{% endif %}"
+                                >
+
+                                {% if education_form.institution.errors %}
+                                    {{ education_form.institution.errors }}
+                                {% endif %}
+
+                            </div>
+
+
+                            <!-- Field of Study -->
+
+                            <div class="form-group">
+
+                                <label for="education-field">
+                                    Field of Study
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="field_of_study"
+                                    id="education-field"
+                                    placeholder="Computer Science"
+                                    value="{% if education_form.is_bound %}{{ education_form.field_of_study.value|default_if_none:'' }}{% endif %}"
+                                >
+
+                                {% if education_form.field_of_study.errors %}
+                                    {{ education_form.field_of_study.errors }}
+                                {% endif %}
+
+                            </div>
+
+
+                            <!-- Start Date -->
+
+                            <div class="form-group">
+
+                                <label for="education-start">
+                                    Start Date
+                                </label>
+
+                                <input
+                                    type="date"
+                                    name="start_date"
+                                    id="education-start"
+                                    value="{% if education_form.is_bound %}{{ education_form.start_date.value|default_if_none:'' }}{% endif %}"
+                                >
+
+                                {% if education_form.start_date.errors %}
+                                    {{ education_form.start_date.errors }}
+                                {% endif %}
+
+                            </div>
+
+
+                            <!-- End Date -->
+
+                            <div class="form-group">
+
+                                <label for="education-end">
+                                    End Date
+                                </label>
+
+                                <input
+                                    type="date"
+                                    name="end_date"
+                                    id="education-end"
+                                    value="{% if education_form.is_bound %}{{ education_form.end_date.value|default_if_none:'' }}{% endif %}"
+                                >
+
+                                {% if education_form.end_date.errors %}
+                                    {{ education_form.end_date.errors }}
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Description -->
+
+                        <div class="form-group">
+
+                            <label for="education-description">
+                                Description
+                            </label>
+
+                            <textarea
+                                name="description"
+                                id="education-description"
+                                rows="4"
+                                placeholder="Describe your education..."
+                            >{% if education_form.is_bound %}{{ education_form.description.value|default_if_none:'' }}{% endif %}</textarea>
+
+                            {% if education_form.description.errors %}
+                                {{ education_form.description.errors }}
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- Save / Cancel Buttons -->
+
+                        <div class="form-actions">
+
+                            <button
+                                type="submit"
+                                id="education-submit-btn"
+                                class="btn btn-primary"
+                            >
+                                {% if editing_education_id %}
+                                    Update Education
+                                {% else %}
+                                    Save Education
+                                {% endif %}
+                            </button>
+
+                            <button
+                                type="button"
+                                id="education-cancel-btn"
+                                class="btn btn-secondary"
+                                {% if not editing_education_id %}hidden{% endif %}
+                            >
+                                Cancel
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+
+                <!-- ==========================================
+                    SAVED EDUCATION RECORDS
+                    ========================================== -->
+
+                {% if educations %}
+
+                    {% for education in educations %}
+
+                        <div class="resume-item" data-education-card-id="{{ education.id }}">
+
+                            <h3>
+                                {{ education.degree }}
+                            </h3>
+
+
+                            <p>
+                                <strong>
+                                    {{ education.institution }}
+                                </strong>
+                            </p>
+
+
+                            {% if education.field_of_study %}
+
+                                <p>
+                                    {{ education.field_of_study }}
+                                </p>
+
+                            {% endif %}
+
+
+                            <p>
+
+                                {{ education.start_date|date:"M Y" }}
+
+                                -
+
+                                {% if education.end_date %}
+
+                                    {{ education.end_date|date:"M Y" }}
+
+                                {% else %}
+
+                                    Present
+
+                                {% endif %}
+
+                            </p>
+
+
+                            {% if education.description %}
+
+                                <p>
+                                    {{ education.description }}
+                                </p>
+
+                            {% endif %}
+
+
+                            <div class="item-actions">
+
+                                <button
+                                    type="button"
+                                    class="btn btn-secondary edit-education-btn"
+                                    data-id="{{ education.id }}"
+                                    data-degree="{{ education.degree }}"
+                                    data-institution="{{ education.institution }}"
+                                    data-field="{{ education.field_of_study }}"
+                                    data-start="{{ education.start_date|date:'Y-m-d' }}"
+                                    data-end="{{ education.end_date|date:'Y-m-d'|default_if_none:'' }}"
+                                    data-description="{{ education.description }}"
+                                >
+                                    Edit
+                                </button>
+
+
+                                <a
+                                    href="{% url 'delete_education' resume.id education.id %}"
+                                    class="btn btn-danger"
+                                >
+                                    Delete
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p class="empty-state">
+                        No education added yet.
+                    </p>
+
+                {% endif %}
+
+            </section>
+
+
+            <!-- =========================
+                 EXPERIENCE
+            ========================== -->
+
+            <section class="editor-section" id="section-experience">
+
+                <div class="section-header">
+
+                    <h2>Experience</h2>
+
+                    <button
+                        type="button"
+                        id="add-experience-btn"
+                        class="btn btn-primary"
+                    >
+                        + Add Experience
+                    </button>
+
+                </div>
+
+
+                <!-- ==========================================
+                    EXPERIENCE LIVE PREVIEW EDITOR
+                    ========================================== -->
+
+                <div class="experience-live-editor">
+
+                    <h3 id="experience-form-title">
+                        {% if editing_experience_id %}
+                            Edit Experience
+                        {% else %}
+                            Add Experience
+                        {% endif %}
+                    </h3>
+
+                    <p class="live-editor-info">
+                        Enter experience information below.
+                        The resume preview updates automatically.
+                    </p>
+
+                    <form method="POST" id="experience-form">
+
+                        {% csrf_token %}
+
+                        <input
+                            type="hidden"
+                            name="action"
+                            id="experience-action"
+                            value="{% if editing_experience_id %}edit_experience{% else %}add_experience{% endif %}"
+                        >
+
+                        <input
+                            type="hidden"
+                            name="experience_id"
+                            id="experience-id"
+                            value="{{ editing_experience_id|default_if_none:'' }}"
+                        >
+
+                        {% if experience_form.non_field_errors %}
+                            {{ experience_form.non_field_errors }}
+                        {% endif %}
+
+                        <div class="form-grid">
+
+                            <!-- Position -->
+
+                            <div class="form-group">
+
+                                <label for="experience-position">
+                                    Position
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="position"
+                                    id="experience-position"
+                                    placeholder="Software Engineer"
+                                    value="{% if experience_form.is_bound %}{{ experience_form.position.value|default_if_none:'' }}{% endif %}"
+                                >
+
+                                {% if experience_form.position.errors %}
+                                    {{ experience_form.position.errors }}
+                                {% endif %}
+
+                            </div>
+
+
+                            <!-- Company -->
+
+                            <div class="form-group">
+
+                                <label for="experience-company">
+                                    Company
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="company"
+                                    id="experience-company"
+                                    placeholder="Acme Corp"
+                                    value="{% if experience_form.is_bound %}{{ experience_form.company.value|default_if_none:'' }}{% endif %}"
+                                >
+
+                                {% if experience_form.company.errors %}
+                                    {{ experience_form.company.errors }}
+                                {% endif %}
+
+                            </div>
+
+
+                            <!-- Start Date -->
+
+                            <div class="form-group">
+
+                                <label for="experience-start">
+                                    Start Date
+                                </label>
+
+                                <input
+                                    type="date"
+                                    name="start_date"
+                                    id="experience-start"
+                                    value="{% if experience_form.is_bound %}{{ experience_form.start_date.value|default_if_none:'' }}{% endif %}"
+                                >
+
+                                {% if experience_form.start_date.errors %}
+                                    {{ experience_form.start_date.errors }}
+                                {% endif %}
+
+                            </div>
+
+
+                            <!-- End Date -->
+
+                            <div class="form-group">
+
+                                <label for="experience-end">
+                                    End Date
+                                </label>
+
+                                <input
+                                    type="date"
+                                    name="end_date"
+                                    id="experience-end"
+                                    value="{% if experience_form.is_bound %}{{ experience_form.end_date.value|default_if_none:'' }}{% endif %}"
+                                >
+
+                                {% if experience_form.end_date.errors %}
+                                    {{ experience_form.end_date.errors }}
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Currently Working -->
+
+                        <div class="form-group checkbox-group">
+
+                            <label for="experience-currently-working">
+                                <input
+                                    type="checkbox"
+                                    name="currently_working"
+                                    id="experience-currently-working"
+                                    {% if experience_form.is_bound and experience_form.currently_working.value %}checked{% endif %}
+                                >
+                                Currently working here
+                            </label>
+
+                            {% if experience_form.currently_working.errors %}
+                                {{ experience_form.currently_working.errors }}
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- Description -->
+
+                        <div class="form-group">
+
+                            <label for="experience-description">
+                                Description
+                            </label>
+
+                            <textarea
+                                name="description"
+                                id="experience-description"
+                                rows="4"
+                                placeholder="Describe your responsibilities and achievements..."
+                            >{% if experience_form.is_bound %}{{ experience_form.description.value|default_if_none:'' }}{% endif %}</textarea>
+
+                            {% if experience_form.description.errors %}
+                                {{ experience_form.description.errors }}
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- Save / Cancel Buttons -->
+
+                        <div class="form-actions">
+
+                            <button
+                                type="submit"
+                                id="experience-submit-btn"
+                                class="btn btn-primary"
+                            >
+                                {% if editing_experience_id %}
+                                    Update Experience
+                                {% else %}
+                                    Save Experience
+                                {% endif %}
+                            </button>
+
+                            <button
+                                type="button"
+                                id="experience-cancel-btn"
+                                class="btn btn-secondary"
+                                {% if not editing_experience_id %}hidden{% endif %}
+                            >
+                                Cancel
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+
+                <!-- ==========================================
+                    SAVED EXPERIENCE RECORDS
+                    ========================================== -->
+
+                {% for experience in experiences %}
+
+                    <div class="resume-item" data-experience-card-id="{{ experience.id }}">
+
+                        <h3>
+                            {{ experience.position }}
+                        </h3>
+
+                        <p>
+                            <strong>
+                                {{ experience.company }}
+                            </strong>
+                        </p>
+
+                        <p>
+                            {{ experience.start_date|date:"M Y" }}
+
+                            -
+
+                            {% if experience.currently_working %}
+                                Present
+                            {% elif experience.end_date %}
+                                {{ experience.end_date|date:"M Y" }}
+                            {% endif %}
+                        </p>
+
+
+                        {% if experience.description %}
+                            <p>
+                                {{ experience.description }}
+                            </p>
+                        {% endif %}
+
+
+                        <div class="item-actions">
+
+                            <button
+                                type="button"
+                                class="btn btn-secondary edit-experience-btn"
+                                data-id="{{ experience.id }}"
+                                data-position="{{ experience.position }}"
+                                data-company="{{ experience.company }}"
+                                data-start="{{ experience.start_date|date:'Y-m-d' }}"
+                                data-end="{{ experience.end_date|date:'Y-m-d'|default_if_none:'' }}"
+                                data-currently-working="{% if experience.currently_working %}true{% else %}false{% endif %}"
+                                data-description="{{ experience.description }}"
+                            >
+                                Edit
+                            </button>
+
+                            <a href="{% url 'delete_experience' resume.id experience.id %}"
+                               class="btn btn-danger">
+                                Delete
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                {% empty %}
+
+                    <p class="empty-state">
+                        No experience added yet.
+                    </p>
+
+                {% endfor %}
+
+            </section>
+
+
+            <!-- =========================
+                 PROJECTS
+            ========================== -->
+
+            <section class="editor-section" id="section-projects">
+
+                <div class="section-header">
+
+                    <h2>Projects</h2>
+
+                    <button
+                        type="button"
+                        id="add-project-btn"
+                        class="btn btn-primary"
+                    >
+                        + Add Project
+                    </button>
+
+                </div>
+
+
+                <!-- ==========================================
+                    PROJECTS LIVE PREVIEW EDITOR
+                    ========================================== -->
+
+                <div class="project-live-editor">
+
+                    <h3 id="project-form-title">
+                        {% if editing_project_id %}
+                            Edit Project
+                        {% else %}
+                            Add Project
+                        {% endif %}
+                    </h3>
+
+                    <p class="live-editor-info">
+                        Enter project information below.
+                        The resume preview updates automatically.
+                    </p>
+
+                    <form method="POST" id="project-form">
+
+                        {% csrf_token %}
+
+                        <input
+                            type="hidden"
+                            name="action"
+                            id="project-action"
+                            value="{% if editing_project_id %}edit_project{% else %}add_project{% endif %}"
+                        >
+
+                        <input
+                            type="hidden"
+                            name="project_id"
+                            id="project-id"
+                            value="{{ editing_project_id|default_if_none:'' }}"
+                        >
+
+                        {% if project_form.non_field_errors %}
+                            {{ project_form.non_field_errors }}
+                        {% endif %}
+
+                        <!-- Project Title -->
+
+                        <div class="form-group">
+
+                            <label for="project-title">
+                                Project Title
+                            </label>
+
+                            <input
+                                type="text"
+                                name="title"
+                                id="project-title"
+                                placeholder="Resume Builder"
+                                value="{% if project_form.is_bound %}{{ project_form.title.value|default_if_none:'' }}{% endif %}"
+                            >
+
+                            {% if project_form.title.errors %}
+                                {{ project_form.title.errors }}
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- Technologies -->
+
+                        <div class="form-group">
+
+                            <label for="project-technologies">
+                                Technologies
+                            </label>
+
+                            <input
+                                type="text"
+                                name="technologies"
+                                id="project-technologies"
+                                placeholder="Python, Django, HTML, CSS, JavaScript"
+                                value="{% if project_form.is_bound %}{{ project_form.technologies.value|default_if_none:'' }}{% endif %}"
+                            >
+
+                            {% if project_form.technologies.errors %}
+                                {{ project_form.technologies.errors }}
+                            {% endif %}
+
+                        </div>
+
+
+                        <div class="form-grid">
+
+                            <!-- GitHub URL -->
+
+                            <div class="form-group">
+
+                                <label for="project-github">
+                                    GitHub URL
+                                </label>
+
+                                <input
+                                    type="url"
+                                    name="github_url"
+                                    id="project-github"
+                                    placeholder="https://github.com/username/project"
+                                    value="{% if project_form.is_bound %}{{ project_form.github_url.value|default_if_none:'' }}{% endif %}"
+                                >
+
+                                {% if project_form.github_url.errors %}
+                                    {{ project_form.github_url.errors }}
+                                {% endif %}
+
+                            </div>
+
+
+                            <!-- Live Project URL -->
+
+                            <div class="form-group">
+
+                                <label for="project-live">
+                                    Live Project URL
+                                </label>
+
+                                <input
+                                    type="url"
+                                    name="live_url"
+                                    id="project-live"
+                                    placeholder="https://myproject.example.com"
+                                    value="{% if project_form.is_bound %}{{ project_form.live_url.value|default_if_none:'' }}{% endif %}"
+                                >
+
+                                {% if project_form.live_url.errors %}
+                                    {{ project_form.live_url.errors }}
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Description -->
+
+                        <div class="form-group">
+
+                            <label for="project-description">
+                                Description
+                            </label>
+
+                            <textarea
+                                name="description"
+                                id="project-description"
+                                rows="4"
+                                placeholder="Describe what you built and its impact..."
+                            >{% if project_form.is_bound %}{{ project_form.description.value|default_if_none:'' }}{% endif %}</textarea>
+
+                            {% if project_form.description.errors %}
+                                {{ project_form.description.errors }}
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- Save / Cancel Buttons -->
+
+                        <div class="form-actions">
+
+                            <button
+                                type="submit"
+                                id="project-submit-btn"
+                                class="btn btn-primary"
+                            >
+                                {% if editing_project_id %}
+                                    Update Project
+                                {% else %}
+                                    Save Project
+                                {% endif %}
+                            </button>
+
+                            <button
+                                type="button"
+                                id="project-cancel-btn"
+                                class="btn btn-secondary"
+                                {% if not editing_project_id %}hidden{% endif %}
+                            >
+                                Cancel
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+
+                <!-- ==========================================
+                    SAVED PROJECT RECORDS
+                    ========================================== -->
+
+                {% for project in projects %}
+
+                    <div class="resume-item" data-project-card-id="{{ project.id }}">
+
+                        <h3>
+                            {{ project.title }}
+                        </h3>
+
+
+                        {% if project.technologies %}
+
+                            <p>
+                                <strong>
+                                    Technologies:
+                                </strong>
+
+                                {{ project.technologies }}
+                            </p>
+
+                        {% endif %}
+
+
+                        <p>
+                            {{ project.description }}
+                        </p>
+
+
+                        {% if project.github_url %}
+
+                            <p>
+                                <a href="{{ project.github_url }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+                                    GitHub
+                                </a>
+                            </p>
+
+                        {% endif %}
+
+
+                        {% if project.live_url %}
+
+                            <p>
+                                <a href="{{ project.live_url }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+                                    Live Project
+                                </a>
+                            </p>
+
+                        {% endif %}
+
+
+                        <div class="item-actions">
+
+                            <button
+                                type="button"
+                                class="btn btn-secondary edit-project-btn"
+                                data-id="{{ project.id }}"
+                                data-title="{{ project.title }}"
+                                data-technologies="{{ project.technologies }}"
+                                data-github="{{ project.github_url }}"
+                                data-live="{{ project.live_url }}"
+                                data-description="{{ project.description }}"
+                            >
+                                Edit
+                            </button>
+
+                            <a href="{% url 'delete_project' resume.id project.id %}"
+                               class="btn btn-danger">
+                                Delete
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                {% empty %}
+
+                    <p class="empty-state">
+                        No projects added yet.
+                    </p>
+
+                {% endfor %}
+
+            </section>
+
+
+            <!-- =========================
+                 SKILLS
+            ========================== -->
+
+            <section class="editor-section" id="section-skills">
+
+                <div class="section-header">
+
+                    <h2>Skills</h2>
+
+                    <button
+                        type="button"
+                        id="add-skill-btn"
+                        class="btn btn-primary"
+                    >
+                        + Add Skill
+                    </button>
+
+                </div>
+
+
+                <!-- ==========================================
+                    SKILLS LIVE PREVIEW EDITOR
+                    ========================================== -->
+
+                <div class="skill-live-editor">
+
+                    <h3 id="skill-form-title">
+                        {% if editing_skill_id %}
+                            Edit Skill
+                        {% else %}
+                            Add Skill
+                        {% endif %}
+                    </h3>
+
+                    <p class="live-editor-info">
+                        Enter a skill and optional category below.
+                        Skills are grouped by category in the live preview.
+                    </p>
+
+                    <form method="POST" id="skill-form">
+
+                        {% csrf_token %}
+
+                        <input
+                            type="hidden"
+                            name="action"
+                            id="skill-action"
+                            value="{% if editing_skill_id %}edit_skill{% else %}add_skill{% endif %}"
+                        >
+
+                        <input
+                            type="hidden"
+                            name="skill_id"
+                            id="skill-id"
+                            value="{{ editing_skill_id|default_if_none:'' }}"
+                        >
+
+                        {% if skill_form.non_field_errors %}
+                            {{ skill_form.non_field_errors }}
+                        {% endif %}
+
+                        <div class="form-grid">
+
+                            <!-- Skill Name -->
+
+                            <div class="form-group">
+
+                                <label for="skill-name">
+                                    Skill Name
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="name"
+                                    id="skill-name"
+                                    placeholder="Python"
+                                    value="{% if skill_form.is_bound %}{{ skill_form.name.value|default_if_none:'' }}{% endif %}"
+                                >
+
+                                {% if skill_form.name.errors %}
+                                    {{ skill_form.name.errors }}
+                                {% endif %}
+
+                            </div>
+
+
+                            <!-- Skill Category -->
+
+                            <div class="form-group">
+
+                                <label for="skill-category">
+                                    Category
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="category"
+                                    id="skill-category"
+                                    list="skill-category-suggestions"
+                                    placeholder="Programming Languages"
+                                    value="{% if skill_form.is_bound %}{{ skill_form.category.value|default_if_none:'' }}{% endif %}"
+                                >
+
+                                <datalist id="skill-category-suggestions">
+                                    <option value="Programming Languages"></option>
+                                    <option value="Frameworks"></option>
+                                    <option value="Databases"></option>
+                                    <option value="Tools"></option>
+                                    <option value="Core Concepts"></option>
+                                    <option value="Soft Skills"></option>
+                                </datalist>
+
+                                {% if skill_form.category.errors %}
+                                    {{ skill_form.category.errors }}
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Save / Cancel Buttons -->
+
+                        <div class="form-actions">
+
+                            <button
+                                type="submit"
+                                id="skill-submit-btn"
+                                class="btn btn-primary"
+                            >
+                                {% if editing_skill_id %}
+                                    Update Skill
+                                {% else %}
+                                    Save Skill
+                                {% endif %}
+                            </button>
+
+                            <button
+                                type="button"
+                                id="skill-cancel-btn"
+                                class="btn btn-secondary"
+                                {% if not editing_skill_id %}hidden{% endif %}
+                            >
+                                Cancel
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+
+                <!-- ==========================================
+                    SAVED SKILL RECORDS
+                    ========================================== -->
+
+                {% for skill in skills %}
+
+                    <div class="resume-item" data-skill-card-id="{{ skill.id }}">
+
+                        <h3>
+                            {{ skill.name }}
+                        </h3>
+
+
+                        {% if skill.category %}
+
+                            <p>
+                                Category:
+                                {{ skill.category }}
+                            </p>
+
+                        {% endif %}
+
+
+                        <div class="item-actions">
+
+                            <button
+                                type="button"
+                                class="btn btn-secondary edit-skill-btn"
+                                data-id="{{ skill.id }}"
+                                data-name="{{ skill.name }}"
+                                data-category="{{ skill.category }}"
+                            >
+                                Edit
+                            </button>
+
+                            <a href="{% url 'delete_skill' resume.id skill.id %}"
+                               class="btn btn-danger">
+                                Delete
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                {% empty %}
+
+                    <p class="empty-state">
+                        No skills added yet.
+                    </p>
+
+                {% endfor %}
+
+            </section>
+
+
+            <!-- =========================
+                 CERTIFICATIONS
+            ========================== -->
+
+            <section class="editor-section" id="section-certifications">
+
+                <div class="section-header">
+
+                    <h2>Certifications</h2>
+
+                    <button
+                        type="button"
+                        id="add-certification-btn"
+                        class="btn btn-primary"
+                    >
+                        + Add Certification
+                    </button>
+
+                </div>
+
+
+                <!-- ==========================================
+                    CERTIFICATIONS LIVE PREVIEW EDITOR
+                    ========================================== -->
+
+                <div class="certification-live-editor">
+
+                    <h3 id="certification-form-title">
+                        {% if editing_certification_id %}
+                            Edit Certification
+                        {% else %}
+                            Add Certification
+                        {% endif %}
+                    </h3>
+
+                    <p class="live-editor-info">
+                        Enter certification details below.
+                        The resume preview updates automatically.
+                    </p>
+
+                    <form method="POST" id="certification-form">
+
+                        {% csrf_token %}
+
+                        <input
+                            type="hidden"
+                            name="action"
+                            id="certification-action"
+                            value="{% if editing_certification_id %}edit_certification{% else %}add_certification{% endif %}"
+                        >
+
+                        <input
+                            type="hidden"
+                            name="certification_id"
+                            id="certification-id"
+                            value="{{ editing_certification_id|default_if_none:'' }}"
+                        >
+
+                        {% if certification_form.non_field_errors %}
+                            {{ certification_form.non_field_errors }}
+                        {% endif %}
+
+                        <div class="form-grid">
+
+                            <!-- Certification Name -->
+
+                            <div class="form-group">
+
+                                <label for="certification-name">
+                                    Certification Name
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="name"
+                                    id="certification-name"
+                                    placeholder="Python Programming"
+                                    value="{% if certification_form.is_bound %}{{ certification_form.name.value|default_if_none:'' }}{% endif %}"
+                                >
+
+                                {% if certification_form.name.errors %}
+                                    {{ certification_form.name.errors }}
+                                {% endif %}
+
+                            </div>
+
+
+                            <!-- Organization -->
+
+                            <div class="form-group">
+
+                                <label for="certification-organization">
+                                    Organization
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="organization"
+                                    id="certification-organization"
+                                    placeholder="Coursera"
+                                    value="{% if certification_form.is_bound %}{{ certification_form.organization.value|default_if_none:'' }}{% endif %}"
+                                >
+
+                                {% if certification_form.organization.errors %}
+                                    {{ certification_form.organization.errors }}
+                                {% endif %}
+
+                            </div>
+
+
+                            <!-- Issue Date -->
+
+                            <div class="form-group">
+
+                                <label for="certification-issue-date">
+                                    Issue Date
+                                </label>
+
+                                <input
+                                    type="date"
+                                    name="issue_date"
+                                    id="certification-issue-date"
+                                    value="{% if certification_form.is_bound %}{{ certification_form.issue_date.value|default_if_none:'' }}{% endif %}"
+                                >
+
+                                {% if certification_form.issue_date.errors %}
+                                    {{ certification_form.issue_date.errors }}
+                                {% endif %}
+
+                            </div>
+
+
+                            <!-- Credential URL -->
+
+                            <div class="form-group">
+
+                                <label for="certification-credential-url">
+                                    Credential URL
+                                </label>
+
+                                <input
+                                    type="url"
+                                    name="credential_url"
+                                    id="certification-credential-url"
+                                    placeholder="https://example.com/certificate"
+                                    value="{% if certification_form.is_bound %}{{ certification_form.credential_url.value|default_if_none:'' }}{% endif %}"
+                                >
+
+                                {% if certification_form.credential_url.errors %}
+                                    {{ certification_form.credential_url.errors }}
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Save / Cancel Buttons -->
+
+                        <div class="form-actions">
+
+                            <button
+                                type="submit"
+                                id="certification-submit-btn"
+                                class="btn btn-primary"
+                            >
+                                {% if editing_certification_id %}
+                                    Update Certification
+                                {% else %}
+                                    Save Certification
+                                {% endif %}
+                            </button>
+
+                            <button
+                                type="button"
+                                id="certification-cancel-btn"
+                                class="btn btn-secondary"
+                                {% if not editing_certification_id %}hidden{% endif %}
+                            >
+                                Cancel
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+
+                <!-- ==========================================
+                    SAVED CERTIFICATION RECORDS
+                    ========================================== -->
+
+                {% for certification in certifications %}
+
+                    <div class="resume-item" data-certification-card-id="{{ certification.id }}">
+
+                        <h3>
+                            {{ certification.name }}
+                        </h3>
+
+                        <p>
+                            <strong>Issued by:</strong>
+                            {{ certification.organization }}
+                        </p>
+
+
+                        {% if certification.issue_date %}
+
+                            <p>
+                                <strong>Issue Date:</strong>
+                                {{ certification.issue_date|date:"M Y" }}
+                            </p>
+
+                        {% endif %}
+
+
+                        {% if certification.credential_url %}
+
+                            <p>
+                                <a href="{{ certification.credential_url }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+                                    View Certificate
+                                </a>
+                            </p>
+
+                        {% endif %}
+
+
+                        <div class="item-actions">
+
+                            <button
+                                type="button"
+                                class="btn btn-secondary edit-certification-btn"
+                                data-id="{{ certification.id }}"
+                                data-name="{{ certification.name }}"
+                                data-organization="{{ certification.organization }}"
+                                data-issue-date="{{ certification.issue_date|date:'Y-m-d'|default_if_none:'' }}"
+                                data-credential-url="{{ certification.credential_url }}"
+                            >
+                                Edit
+                            </button>
+
+                            <a href="{% url 'delete_certification' resume.id certification.id %}"
+                               class="btn btn-danger">
+                                Delete
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                {% empty %}
+
+                    <p class="empty-state">
+                        No certifications added yet.
+                    </p>
+
+                {% endfor %}
+
+            </section>
+
+        </div>
+
+
+        <!-- =================================
+             RIGHT PANEL - LIVE A4 PREVIEW
+        ================================== -->
+
+        <div class="editor-column preview-column">
+
+            <div class="preview-container">
+
+                <div class="preview-controls-bar">
+                    <h2 class="preview-title">
+                        Live A4 Preview
+                    </h2>
+
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span class="page-indicator" id="page-indicator">Page 1 / 1</span>
+
+                        <div class="preview-zoom-controls">
+                            <button type="button" class="zoom-btn" id="zoom-out-btn" aria-label="Zoom out">-</button>
+                            <span class="zoom-label" id="zoom-label">100%</span>
+                            <button type="button" class="zoom-btn" id="zoom-in-btn" aria-label="Zoom in">+</button>
+                            <button type="button" class="zoom-btn" id="zoom-reset-btn" style="width: auto; padding: 0 6px; font-size: 11px;">Reset</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="preview-viewport">
+                    <div class="preview-zoom-stage" id="preview-zoom-stage">
+                        {% include 'resumes/partials/resume_document.html' with is_editor=True %}
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="{% static 'js/resume_editor.js' %}"></script>
+{% endblock %}

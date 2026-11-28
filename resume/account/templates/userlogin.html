@@ -1,0 +1,143 @@
+{% extends 'main.html' %}
+
+{% block title %}Sign In — ResumeCraft{% endblock %}
+
+{% block layout %}
+<div class="auth-split">
+    <section class="auth-showcase">
+        <a href="{% url 'userlogin' %}" class="brand-lockup">
+            <span class="brand-mark">R</span>
+            <span class="brand-text">ResumeCraft</span>
+        </a>
+
+        <div class="auth-showcase-copy">
+            <h1>Your next opportunity starts with a better resume.</h1>
+            <p>
+                Structure your experience, tailor keywords to job descriptions, preview cleanly formatted templates, and export crisp A4 PDFs in minutes.
+            </p>
+        </div>
+
+        <div class="a4-mockup-frame" aria-hidden="true">
+            <span class="a4-mockup-tag">A4 Live Preview</span>
+
+            <div class="a4-mockup-header">
+                <div class="a4-mockup-name">Maya Deshmukh</div>
+                <div class="a4-mockup-role">Senior Product Engineer &middot; Bengaluru &middot; maya@example.com</div>
+            </div>
+
+            <div class="a4-mockup-section">
+                <div class="a4-mockup-section-title">Experience</div>
+                <div class="a4-mockup-item-title">Staff Software Engineer &mdash; FinLedger</div>
+                <div class="a4-mockup-item-sub">Mar 2022 &ndash; Present</div>
+                <div class="a4-mockup-text">
+                    Architected multi-region billing APIs serving 1.4M monthly transactions and reduced checkout latency by 38%.
+                </div>
+            </div>
+
+            <div class="a4-mockup-section">
+                <div class="a4-mockup-section-title">Education</div>
+                <div class="a4-mockup-item-title">B.Tech in Computer Science</div>
+                <div class="a4-mockup-item-sub">NIT Surathkal &middot; 2016 &ndash; 2020</div>
+            </div>
+
+            <div class="a4-mockup-section" style="margin-bottom: 0;">
+                <div class="a4-mockup-section-title">Technical Skills</div>
+                <div class="a4-mockup-chips">
+                    <span class="a4-mockup-chip">Python</span>
+                    <span class="a4-mockup-chip">Django</span>
+                    <span class="a4-mockup-chip">PostgreSQL</span>
+                    <span class="a4-mockup-chip">Docker</span>
+                    <span class="a4-mockup-chip">TypeScript</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="auth-form-pane">
+        <div class="auth-form-box">
+            <h2>Welcome Back</h2>
+            <p class="auth-form-sub">Sign in with your username or email to continue editing your resumes.</p>
+
+            {% if messages %}
+                <div class="alert-stack">
+                    {% for message in messages %}
+                        <div class="alert {% if 'error' in message.tags %}alert-error{% elif 'success' in message.tags %}alert-success{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if request.user.is_authenticated %}
+                <div class="alert alert-success" style="margin-bottom: 14px;">
+                    Currently signed in as <strong>{{ request.user.username }}</strong>.
+                </div>
+                <div style="margin-bottom: 18px;">
+                    <a href="{% url 'dashboard' %}" class="btn btn-primary btn-full">
+                        Continue to Dashboard
+                    </a>
+                </div>
+            {% endif %}
+
+            <form action="" method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.GET.next|default_if_none:'' }}">
+
+                <div class="form-group">
+                    <label for="login-username">Username or Email</label>
+                    <input
+                        type="text"
+                        id="login-username"
+                        name="username"
+                        placeholder="you@example.com or username"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <div class="password-wrap">
+                        <input
+                            type="password"
+                            id="login-password"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+                        <button type="button" class="password-toggle" id="toggle-login-password">Show</button>
+                    </div>
+                </div>
+
+                <div class="auth-row-between">
+                    <span style="color: var(--text-secondary);">Keep your resume ready</span>
+                    <a href="{% url 'forget_password' %}">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">
+                    Sign In
+                </button>
+            </form>
+
+            <div class="auth-switch-link">
+                Don't have an account? <a href="{% url 'register' %}">Create an account</a>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    (function () {
+        const pwInput = document.getElementById('login-password');
+        const toggleBtn = document.getElementById('toggle-login-password');
+        if (pwInput && toggleBtn) {
+            toggleBtn.addEventListener('click', function () {
+                const isHidden = pwInput.type === 'password';
+                pwInput.type = isHidden ? 'text' : 'password';
+                toggleBtn.textContent = isHidden ? 'Hide' : 'Show';
+            });
+        }
+    })();
+</script>
+{% endblock %}

@@ -1,0 +1,222 @@
+{% extends 'main.html' %}
+
+{% block title %}Create Account — ResumeCraft{% endblock %}
+
+{% block layout %}
+<div class="auth-split">
+    <section class="auth-showcase">
+        <a href="{% url 'userlogin' %}" class="brand-lockup">
+            <span class="brand-mark">R</span>
+            <span class="brand-text">ResumeCraft</span>
+        </a>
+
+        <div class="auth-showcase-copy">
+            <h1>Your next opportunity starts with a better resume.</h1>
+            <p>
+                Create multiple tailored resumes, switch between clean A4 templates anytime, and check ATS alignment before applying.
+            </p>
+        </div>
+
+        <div class="a4-mockup-frame" aria-hidden="true">
+            <span class="a4-mockup-tag">ATS Ready</span>
+
+            <div class="a4-mockup-header">
+                <div class="a4-mockup-name">Arjun Verma</div>
+                <div class="a4-mockup-role">Full-Stack Developer &middot; Pune &middot; github.com/arjun</div>
+            </div>
+
+            <div class="a4-mockup-section">
+                <div class="a4-mockup-section-title">Projects</div>
+                <div class="a4-mockup-item-title">Cloud Invoice Engine</div>
+                <div class="a4-mockup-text">
+                    Built automated PDF invoicing and webhook reconciliation in Python &amp; Django, cutting manual billing work by 75%.
+                </div>
+            </div>
+
+            <div class="a4-mockup-section" style="margin-bottom: 0;">
+                <div class="a4-mockup-section-title">Core Skills</div>
+                <div class="a4-mockup-chips">
+                    <span class="a4-mockup-chip">Python</span>
+                    <span class="a4-mockup-chip">Django</span>
+                    <span class="a4-mockup-chip">REST APIs</span>
+                    <span class="a4-mockup-chip">SQL</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="auth-form-pane">
+        <div class="auth-form-box auth-form-box-wide">
+            <h2>Create your account</h2>
+            <p class="auth-form-sub">Set up your workspace to start building and exporting resumes.</p>
+
+            {% if messages %}
+                <div class="alert-stack">
+                    {% for message in messages %}
+                        <div class="alert {% if 'error' in message.tags %}alert-error{% elif 'success' in message.tags %}alert-success{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if error %}
+                <div class="alert-stack">
+                    <div class="alert alert-error">
+                        That username already exists. Please choose another one.
+                    </div>
+                </div>
+            {% endif %}
+
+            <form action="" method="POST" enctype="multipart/form-data" id="register-form">
+                {% csrf_token %}
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="reg-first-name">First Name</label>
+                        <input type="text" id="reg-first-name" name="first_name" placeholder="Aarav" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reg-last-name">Last Name</label>
+                        <input type="text" id="reg-last-name" name="last_name" placeholder="Sharma" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reg-username">Username</label>
+                        <input type="text" id="reg-username" name="username" placeholder="aarav_sharma" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reg-email">Email</label>
+                        <input type="email" id="reg-email" name="email" placeholder="aarav@example.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reg-phone">Phone</label>
+                        <input type="text" id="reg-phone" name="phone" placeholder="+91 9876543210" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reg-gender">Gender</label>
+                        <select id="reg-gender" name="gender">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reg-dob">Date of Birth</label>
+                        <input type="date" id="reg-dob" name="date_of_birth">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reg-pimage">Profile Photo (optional)</label>
+                        <input type="file" id="reg-pimage" name="pimage" accept="image/*">
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="reg-password">Password</label>
+                        <input
+                            type="password"
+                            id="reg-password"
+                            name="password"
+                            placeholder="8+ chars with symbol & digit"
+                            required
+                        >
+                        <div class="strength-meter">
+                            <div class="strength-bar-track">
+                                <div class="strength-bar-fill" id="strength-bar-fill"></div>
+                            </div>
+                            <span class="strength-text" id="strength-text">Use 8+ chars, uppercase, lowercase, digit &amp; symbol</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reg-confirm-password">Confirm Password</label>
+                        <input
+                            type="password"
+                            id="reg-confirm-password"
+                            name="confirm_password"
+                            placeholder="Re-enter password"
+                            required
+                        >
+                        <span class="helptext" id="confirm-match-text"></span>
+                    </div>
+                </div>
+
+                <label class="terms-check">
+                    <input type="checkbox" id="reg-terms" required>
+                    <span>I agree to keep my account credentials secure and understand my resume data is private to my account.</span>
+                </label>
+
+                <button type="submit" class="btn btn-primary btn-full">
+                    Create Account
+                </button>
+            </form>
+
+            <div class="auth-switch-link">
+                Already have an account? <a href="{% url 'userlogin' %}">Sign in</a>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    (function () {
+        const pw = document.getElementById('reg-password');
+        const confirmPw = document.getElementById('reg-confirm-password');
+        const bar = document.getElementById('strength-bar-fill');
+        const strengthText = document.getElementById('strength-text');
+        const matchText = document.getElementById('confirm-match-text');
+
+        function updateStrength() {
+            const val = pw.value;
+            let score = 0;
+            if (val.length >= 8) score += 1;
+            if (/[A-Z]/.test(val)) score += 1;
+            if (/[a-z]/.test(val)) score += 1;
+            if (/[0-9]/.test(val)) score += 1;
+            if (/[^A-Za-z0-9]/.test(val)) score += 1;
+
+            const pct = (score / 5) * 100;
+            bar.style.width = pct + '%';
+            if (score <= 2) {
+                bar.style.backgroundColor = '#FF5B61';
+                strengthText.textContent = val ? 'Weak password' : 'Use 8+ chars, uppercase, lowercase, digit & symbol';
+            } else if (score <= 4) {
+                bar.style.backgroundColor = '#FF873D';
+                strengthText.textContent = 'Good password — add remaining requirements';
+            } else {
+                bar.style.backgroundColor = '#16A34A';
+                strengthText.textContent = 'Strong password';
+            }
+        }
+
+        function updateMatch() {
+            if (!confirmPw.value) {
+                matchText.textContent = '';
+                return;
+            }
+            if (pw.value === confirmPw.value) {
+                matchText.textContent = 'Passwords match';
+                matchText.style.color = '#065F46';
+            } else {
+                matchText.textContent = 'Passwords do not match';
+                matchText.style.color = '#FF5B61';
+            }
+        }
+
+        if (pw && confirmPw) {
+            pw.addEventListener('input', function () {
+                updateStrength();
+                updateMatch();
+            });
+            confirmPw.addEventListener('input', updateMatch);
+        }
+    })();
+</script>
+{% endblock %}

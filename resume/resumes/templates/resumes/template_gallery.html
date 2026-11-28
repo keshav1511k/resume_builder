@@ -1,0 +1,107 @@
+{% extends 'main.html' %}
+
+{% block title %}Templates — ResumeCraft{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Resume Templates</h1>
+        <p class="page-subtitle">
+            Preview print-ready A4 layouts and apply a template to any saved resume or start a new one.
+        </p>
+    </div>
+
+    <a href="{% url 'create_resume' %}" class="btn btn-primary">
+        + Create Blank Resume
+    </a>
+</div>
+
+{% if messages %}
+    <div class="alert-stack">
+        {% for message in messages %}
+            <div class="alert {% if 'error' in message.tags %}alert-error{% elif 'success' in message.tags %}alert-success{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<div class="card toolbar-bar">
+    <div class="category-pills" role="navigation" aria-label="Template categories">
+        {% for cat in categories %}
+            <a
+                href="?category={{ cat }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+                class="category-pill {% if selected_category == cat %}is-active{% endif %}"
+            >
+                {{ cat }}
+            </a>
+        {% endfor %}
+    </div>
+
+    <form method="GET" class="toolbar-filter-form" style="justify-content: flex-end;">
+        <input type="hidden" name="category" value="{{ selected_category }}">
+        <input
+            type="text"
+            name="q"
+            class="saas-input toolbar-search"
+            placeholder="Search templates..."
+            value="{{ search_query }}"
+        >
+        <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+    </form>
+</div>
+
+{% if templates %}
+    <div class="gallery-grid">
+        {% for tpl in templates %}
+            <article class="card resume-card">
+                <div>
+                    <div class="gallery-a4-thumb thumb-{{ tpl.key }}" aria-hidden="true">
+                        <div class="doc-mini-head">Aarav Sharma &mdash; Software Engineer</div>
+                        <div class="doc-mini-bar w-60"></div>
+                        <div class="doc-mini-bar w-90"></div>
+                        <div class="doc-mini-bar w-75"></div>
+                        <div class="doc-mini-bar w-45" style="margin-top: 6px;"></div>
+                        <div class="doc-mini-bar w-90"></div>
+                        <div class="doc-mini-bar w-75"></div>
+                        <div class="doc-mini-bar w-60" style="margin-top: 6px;"></div>
+                        <div class="doc-mini-bar w-90"></div>
+                    </div>
+
+                    <div class="resume-meta-row" style="justify-content: space-between; margin-bottom: 6px;">
+                        <h3 style="margin: 0;">{{ tpl.name }}</h3>
+                        <span class="badge">{{ tpl.category }}</span>
+                    </div>
+                    <p class="page-subtitle" style="margin: 0;">{{ tpl.description }}</p>
+                </div>
+
+                <div>
+                    {% if resumes %}
+                        <form method="POST" style="display: flex; flex-direction: column; gap: 8px;">
+                            {% csrf_token %}
+                            <input type="hidden" name="template" value="{{ tpl.key }}">
+                            <select name="resume_id" class="saas-input" aria-label="Select resume for {{ tpl.name }}">
+                                {% for r in resumes %}
+                                    <option value="{{ r.id }}">Apply to: {{ r.title }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="btn btn-primary btn-full">
+                                Select Template
+                            </button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'create_resume' %}?template={{ tpl.key }}" class="btn btn-primary btn-full">
+                            Use This Template
+                        </a>
+                    {% endif %}
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card" style="text-align: center; padding: 42px 24px;">
+        <h2 style="margin-top: 0;">No templates matched your filter</h2>
+        <a href="{% url 'template_gallery' %}" class="btn btn-secondary">Show All Templates</a>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends 'main.html' %}
+
+{% block title %}Account Settings — ResumeCraft{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Account Settings</h1>
+        <p class="page-subtitle">Manage your profile information, email, password, and account security.</p>
+    </div>
+    <a href="{% url 'update_profile' %}" class="btn btn-primary">Edit Profile</a>
+</div>
+
+{% if messages %}
+    <div class="alert-stack">
+        {% for message in messages %}
+            <div class="alert {% if 'error' in message.tags %}alert-error{% elif 'success' in message.tags %}alert-success{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<div class="settings-stack">
+    <!-- Profile Information -->
+    <section class="card">
+        <div class="profile-summary-row">
+            <img src="{{ p.pimage.url }}" alt="{{ request.user.username }}" class="profile-avatar-img">
+            <div>
+                <h2 style="margin: 0 0 4px;">
+                    {{ request.user.first_name|default:request.user.username }} {{ request.user.last_name }}
+                </h2>
+                <div style="color: var(--text-secondary); font-size: 14px;">@{{ request.user.username }}</div>
+            </div>
+        </div>
+
+        <div class="settings-kv-grid">
+            <div class="settings-kv-box">
+                <div class="settings-kv-label">Username</div>
+                <div class="settings-kv-val">{{ request.user.username }}</div>
+            </div>
+            <div class="settings-kv-box">
+                <div class="settings-kv-label">Phone</div>
+                <div class="settings-kv-val">{{ request.user.phone|default:"Not provided" }}</div>
+            </div>
+            <div class="settings-kv-box">
+                <div class="settings-kv-label">Gender</div>
+                <div class="settings-kv-val">{{ request.user.gender|default:"Not specified" }}</div>
+            </div>
+            <div class="settings-kv-box">
+                <div class="settings-kv-label">Date of Birth</div>
+                <div class="settings-kv-val">{{ request.user.date_of_birth|default:"Not provided" }}</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Email Information -->
+    <section class="card">
+        <h2 style="margin-top: 0; font-size: 18px;">Email &amp; Account Details</h2>
+        <p class="page-subtitle" style="margin-bottom: 14px;">
+            Your primary email address used for account recovery and notifications.
+        </p>
+        <div class="settings-kv-box" style="max-width: 420px; margin-bottom: 14px;">
+            <div class="settings-kv-label">Primary Email</div>
+            <div class="settings-kv-val">{{ request.user.email|default:"Not provided" }}</div>
+        </div>
+        <a href="{% url 'update_profile' %}" class="btn btn-secondary btn-sm">Update Email &amp; Details</a>
+    </section>
+
+    <!-- Password Management -->
+    <section class="card">
+        <h2 style="margin-top: 0; font-size: 18px;">Password Management</h2>
+        <p class="page-subtitle" style="margin-bottom: 14px;">
+            Update your password regularly to keep your resumes and personal details secure.
+        </p>
+        <a href="{% url 'reset_password' %}" class="btn btn-secondary">Change Password</a>
+    </section>
+
+    <!-- Delete Account -->
+    <section class="card danger-zone-card">
+        <h2 style="margin-top: 0; font-size: 18px; color: var(--accent-secondary);">Delete Account</h2>
+        <p class="page-subtitle" style="margin-bottom: 14px;">
+            Permanently remove your account and all saved resumes. This action cannot be undone.
+        </p>
+        <a href="{% url 'delete_account' %}" class="btn btn-danger btn-sm">Delete Account</a>
+    </section>
+</div>
+{% endblock %}

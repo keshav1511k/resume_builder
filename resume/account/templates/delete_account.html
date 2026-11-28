@@ -1,0 +1,25 @@
+{% extends 'main.html' %}
+
+{% block title %}Delete Account — ResumeCraft{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Delete Account</h1>
+        <p class="page-subtitle">Confirm permanent account removal.</p>
+    </div>
+    <a href="{% url 'profile' %}" class="btn btn-secondary">Back to Account Settings</a>
+</div>
+
+<div class="card danger-zone-card" style="max-width: 540px;">
+    <p style="margin-top: 0;">
+        Are you sure you want to permanently delete your account (<strong>{{ request.user.username }}</strong>) and all saved resumes? This cannot be undone.
+    </p>
+
+    <form method="POST" class="form-actions">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Yes, Delete My Account</button>
+        <a href="{% url 'profile' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

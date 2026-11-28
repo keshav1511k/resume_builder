@@ -1,0 +1,41 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ resume.title }} - Final Preview</title>
+    <link rel="stylesheet" href="{% static 'css/resume_templates.css' %}">
+</head>
+<body class="final-preview-body">
+
+    <header class="final-preview-toolbar no-print">
+        <div class="toolbar-meta">
+            <strong>{{ resume.title }}</strong>
+            <span class="toolbar-template-badge">
+                Template: {{ resume.get_template_display }}
+            </span>
+        </div>
+
+        <div class="toolbar-actions">
+            <a href="{% url 'download_resume_pdf' resume.id %}" class="toolbar-btn toolbar-btn-primary">
+                Download PDF
+            </a>
+            <a href="{% url 'edit_resume' resume.id %}" class="toolbar-btn toolbar-btn-secondary">
+                Back to Editor
+            </a>
+            <a href="{% url 'dashboard' %}" class="toolbar-btn toolbar-btn-secondary">
+                Dashboard
+            </a>
+            <button type="button" onclick="window.print()" class="toolbar-btn toolbar-btn-secondary">
+                Print Preview
+            </button>
+        </div>
+    </header>
+
+    <main class="final-preview-wrapper">
+        {% include 'resumes/partials/resume_document.html' with is_editor=False %}
+    </main>
+
+</body>
+</html>

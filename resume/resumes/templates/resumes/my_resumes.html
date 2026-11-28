@@ -1,0 +1,149 @@
+{% extends 'main.html' %}
+
+{% block title %}My Resumes — ResumeCraft{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>My Resumes</h1>
+        <p class="page-subtitle">
+            Search, sort, duplicate, preview, or export any of your saved resumes.
+        </p>
+    </div>
+
+    <a href="{% url 'create_resume' %}" class="btn btn-primary">
+        + Create New Resume
+    </a>
+</div>
+
+{% if messages %}
+    <div class="alert-stack">
+        {% for message in messages %}
+            <div class="alert {% if 'error' in message.tags %}alert-error{% elif 'success' in message.tags %}alert-success{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<div class="card toolbar-bar">
+    <form method="GET" class="toolbar-filter-form">
+        <input
+            type="text"
+            name="q"
+            class="saas-input toolbar-search"
+            placeholder="Search by resume title or name..."
+            value="{{ query }}"
+        >
+
+        <select name="sort" class="saas-input toolbar-select" onchange="this.form.submit()">
+            <option value="updated" {% if sort_by == 'updated' %}selected{% endif %}>Sort: Last Modified</option>
+            <option value="created" {% if sort_by == 'created' %}selected{% endif %}>Sort: Recently Created</option>
+            <option value="title" {% if sort_by == 'title' %}selected{% endif %}>Sort: Title (A–Z)</option>
+        </select>
+
+        <button type="submit" class="btn btn-secondary btn-sm">Apply</button>
+        {% if query %}
+            <a href="{% url 'my_resumes' %}" class="btn btn-secondary btn-sm">Clear</a>
+        {% endif %}
+    </form>
+
+    <div class="view-toggle-group" role="group" aria-label="Layout view toggle">
+        <button type="button" class="view-toggle-btn is-active" id="view-grid-btn">Grid</button>
+        <button type="button" class="view-toggle-btn" id="view-list-btn">List</button>
+    </div>
+</div>
+
+{% if resumes %}
+    <div class="resume-grid" id="my-resumes-grid">
+        {% for resume in resumes %}
+            <article class="card resume-card">
+                <div style="flex: 1;">
+                    <div class="doc-mini-thumb thumb-{{ resume.template }}" aria-hidden="true">
+                        <div class="doc-mini-head">{{ resume.full_name|default:resume.title }}</div>
+                        <div class="doc-mini-bar w-60"></div>
+                        <div class="doc-mini-bar w-90"></div>
+                        <div class="doc-mini-bar w-75"></div>
+                        <div class="doc-mini-bar w-45"></div>
+                    </div>
+
+                    <h3>{{ resume.title }}</h3>
+                    <div class="resume-meta-row">
+                        <span class="badge badge-highlight">{{ resume.get_template_display }}</span>
+                        <span>Last modified {{ resume.updated_at|date:"M d, Y" }}</span>
+                    </div>
+
+                    <div class="completion-wrap">
+                        <div class="completion-label-row">
+                            <span>Completion</span>
+                            <span>{{ resume.completion_pct }}%</span>
+                        </div>
+                        <div class="completion-bar">
+                            <div class="completion-fill" style="width: {{ resume.completion_pct }}%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-actions">
+                    <a href="{% url 'edit_resume' resume.id %}" class="btn btn-primary btn-sm">
+                        Edit
+                    </a>
+                    <a href="{% url 'download_resume_pdf' resume.id %}" class="btn btn-secondary btn-sm">
+                        Download
+                    </a>
+                    <form method="POST" action="{% url 'duplicate_resume' resume.id %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-secondary btn-sm">
+                            Duplicate
+                        </button>
+                    </form>
+                    <a href="{% url 'delete_resume' resume.id %}" class="btn btn-danger btn-sm">
+                        Delete
+                    </a>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card" style="text-align: center; padding: 48px 24px;">
+        <h2 style="margin-top: 0;">No matching resumes found</h2>
+        <p class="page-subtitle" style="margin-bottom: 20px;">
+            {% if query %}
+                No resumes matched "{{ query }}". Try another search or create a new resume.
+            {% else %}
+                Create your first resume to get started.
+            {% endif %}
+        </p>
+        <a href="{% url 'create_resume' %}" class="btn btn-primary">
+            + Create New Resume
+        </a>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function () {
+        const grid = document.getElementById('my-resumes-grid');
+        const gridBtn = document.getElementById('view-grid-btn');
+        const listBtn = document.getElementById('view-list-btn');
+        if (!grid || !gridBtn || !listBtn) return;
+
+        function setMode(mode) {
+            const isList = mode === 'list';
+            grid.classList.toggle('is-list-view', isList);
+            listBtn.classList.toggle('is-active', isList);
+            gridBtn.classList.toggle('is-active', !isList);
+            try { localStorage.setItem('my_resumes_view', mode); } catch (e) {}
+        }
+
+        try {
+            const saved = localStorage.getItem('my_resumes_view');
+            if (saved === 'list') setMode('list');
+        } catch (e) {}
+
+        gridBtn.addEventListener('click', function () { setMode('grid'); });
+        listBtn.addEventListener('click', function () { setMode('list'); });
+    })();
+</script>
+{% endblock %}

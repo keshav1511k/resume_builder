@@ -1,0 +1,83 @@
+{% extends 'main.html' %}
+
+{% block title %}Update Profile — ResumeCraft{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Edit Profile</h1>
+        <p class="page-subtitle">Update your personal details, email, and profile photo.</p>
+    </div>
+    <a href="{% url 'profile' %}" class="btn btn-secondary">Back to Account Settings</a>
+</div>
+
+{% if messages %}
+    <div class="alert-stack">
+        {% for message in messages %}
+            <div class="alert {% if 'error' in message.tags %}alert-error{% elif 'success' in message.tags %}alert-success{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<div class="card" style="max-width: 760px;">
+    <form action="" method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="profile-summary-row" style="margin-bottom: 22px;">
+            <img src="{{ profile_pic.pimage.url }}" alt="{{ request.user.username }}" class="profile-avatar-img">
+            <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                <label for="upd-pimage">Profile Picture</label>
+                <input type="file" id="upd-pimage" name="pimage" accept="image/*">
+            </div>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="upd-first-name">First Name</label>
+                <input type="text" id="upd-first-name" name="first_name" value="{{ request.user.first_name }}">
+            </div>
+
+            <div class="form-group">
+                <label for="upd-last-name">Last Name</label>
+                <input type="text" id="upd-last-name" name="last_name" value="{{ request.user.last_name }}">
+            </div>
+
+            <div class="form-group">
+                <label for="upd-username">Username</label>
+                <input type="text" id="upd-username" name="username" value="{{ request.user.username }}">
+            </div>
+
+            <div class="form-group">
+                <label for="upd-email">Email</label>
+                <input type="email" id="upd-email" name="email" value="{{ request.user.email }}">
+            </div>
+
+            <div class="form-group">
+                <label for="upd-phone">Phone</label>
+                <input type="text" id="upd-phone" name="phone" value="{{ request.user.phone }}">
+            </div>
+
+            <div class="form-group">
+                <label for="upd-gender">Gender</label>
+                <select id="upd-gender" name="gender">
+                    <option value="Male" {% if request.user.gender == "Male" %}selected{% endif %}>Male</option>
+                    <option value="Female" {% if request.user.gender == "Female" %}selected{% endif %}>Female</option>
+                    <option value="Other" {% if request.user.gender == "Other" %}selected{% endif %}>Other</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group" style="max-width: 320px;">
+            <label for="upd-dob">Date of Birth</label>
+            <input type="date" id="upd-dob" name="date_of_birth" value="{{ request.user.date_of_birth|date:'Y-m-d' }}">
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <a href="{% url 'profile' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

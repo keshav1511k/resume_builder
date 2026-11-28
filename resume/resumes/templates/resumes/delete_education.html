@@ -1,0 +1,37 @@
+{% extends 'main.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/resume_editor.css' %}">
+
+<div class="editor-container">
+    <div class="editor-section">
+        <div class="section-header">
+            <h2>Delete Education</h2>
+            <a href="{% url 'edit_resume' resume.id %}" class="btn btn-secondary">
+                Back to Editor
+            </a>
+        </div>
+
+        <p>Are you sure you want to delete this education record?</p>
+
+        <div class="resume-item">
+            <h3>{{ education.degree }}</h3>
+            <p><strong>{{ education.institution }}</strong></p>
+            {% if education.field_of_study %}
+                <p>{{ education.field_of_study }}</p>
+            {% endif %}
+        </div>
+
+        <form method="POST" class="form-actions">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">
+                Yes, Delete
+            </button>
+            <a href="{% url 'edit_resume' resume.id %}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </form>
+    </div>
+</div>
+{% endblock %}

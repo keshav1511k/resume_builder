@@ -1,0 +1,275 @@
+{% extends 'main.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/resume_editor.css' %}">
+
+<div class="editor-container">
+
+    <div class="editor-header">
+        <div>
+            <h1>AI &amp; ATS Assistant</h1>
+            <p>
+                {{ resume.title }}
+                <span class="template-badge">Template: {{ resume.get_template_display }}</span>
+            </p>
+        </div>
+
+        <div class="form-actions">
+            <a href="{% url 'edit_resume' resume.id %}" class="btn btn-primary">
+                Back to Editor
+            </a>
+            <a href="{% url 'preview_resume' resume.id %}" class="btn btn-secondary">
+                Final Preview
+            </a>
+            <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         17.1 AI PROFESSIONAL SUMMARY GENERATOR
+         ========================================== -->
+    <section class="editor-section">
+        <div class="section-header">
+            <h2>1. AI Professional Summary Generator</h2>
+        </div>
+
+        <p class="live-editor-info">
+            Generates a tailored summary from your saved skills, education, projects, experience, and target job role.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="generate_summary">
+
+            <div class="form-group">
+                <label for="ai-target-role">Target Job Role</label>
+                <input
+                    type="text"
+                    name="target_role"
+                    id="ai-target-role"
+                    placeholder="e.g., Backend Django Developer"
+                    value="{{ summary_form.target_role.value|default_if_none:'' }}"
+                >
+                {% if summary_form.target_role.errors %}
+                    {{ summary_form.target_role.errors }}
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Generate Professional Summary
+            </button>
+        </form>
+
+        {% if summary_result %}
+            <div class="ai-result-card">
+                {% if summary_result.notice %}
+                    <p class="ai-notice">{{ summary_result.notice }}</p>
+                {% endif %}
+
+                <h3>Suggested Summary</h3>
+                <p class="ai-generated-text">{{ summary_result.summary }}</p>
+
+                {% if not summary_applied %}
+                    <form method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="apply_summary">
+                        <input type="hidden" name="generated_summary" value="{{ summary_result.summary }}">
+                        <button type="submit" class="btn btn-primary">
+                            Save Summary to Resume
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- ==========================================
+         17.2 & 17.3 ATS RESUME ANALYSIS & SCORE
+         ========================================== -->
+    <section class="editor-section">
+        <div class="section-header">
+            <h2>2. ATS Resume Analysis &amp; Estimated Score</h2>
+        </div>
+
+        <p class="live-editor-info">
+            Checks missing sections, weak action verbs, formatting completeness, grammar/clarity, and optional job alignment.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="analyze_ats">
+
+            <div class="form-group">
+                <label for="ats-job-description">Optional Job Description (for keyword alignment)</label>
+                <textarea
+                    name="job_description"
+                    id="ats-job-description"
+                    rows="4"
+                    placeholder="Paste a target job description to check keyword coverage..."
+                >{{ ats_form.job_description.value|default_if_none:'' }}</textarea>
+                {% if ats_form.job_description.errors %}
+                    {{ ats_form.job_description.errors }}
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Run ATS Analysis
+            </button>
+        </form>
+
+        {% if ats_result %}
+            <div class="ai-result-card">
+                <div class="ats-score-row">
+                    <span class="ats-score-badge">
+                        Estimated Score: {{ ats_result.score }} / 100
+                    </span>
+                </div>
+
+                <p class="ai-disclaimer">{{ ats_result.disclaimer }}</p>
+                {% if ats_result.notice %}
+                    <p class="ai-notice">{{ ats_result.notice }}</p>
+                {% endif %}
+
+                <p><strong>Job Description Alignment:</strong> {{ ats_result.jd_alignment_summary }}</p>
+
+                {% if ats_result.missing_sections %}
+                    <h3>Missing Sections</h3>
+                    <ul class="ai-list">
+                        {% for item in ats_result.missing_sections %}
+                            <li>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+
+                {% if ats_result.missing_keywords %}
+                    <h3>Missing Keywords</h3>
+                    <div class="ai-chip-list">
+                        {% for kw in ats_result.missing_keywords %}
+                            <span class="ai-chip ai-chip-warn">{{ kw }}</span>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {% if ats_result.weak_verbs %}
+                    <h3>Weak Action Verbs</h3>
+                    <ul class="ai-list">
+                        {% for item in ats_result.weak_verbs %}
+                            <li>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+
+                {% if ats_result.formatting_issues %}
+                    <h3>Formatting &amp; Structure</h3>
+                    <ul class="ai-list">
+                        {% for item in ats_result.formatting_issues %}
+                            <li>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+
+                {% if ats_result.grammar_clarity_notes %}
+                    <h3>Grammar &amp; Clarity</h3>
+                    <ul class="ai-list">
+                        {% for item in ats_result.grammar_clarity_notes %}
+                            <li>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- ==========================================
+         17.4 JOB DESCRIPTION MATCHING
+         ========================================== -->
+    <section class="editor-section">
+        <div class="section-header">
+            <h2>3. Job Description Matching</h2>
+        </div>
+
+        <p class="live-editor-info">
+            Paste a job description (at least 20 characters) to compare matching skills, missing skills, keywords, and improvement suggestions.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="match_job">
+
+            <div class="form-group">
+                <label for="match-job-description">Job Description</label>
+                <textarea
+                    name="job_description"
+                    id="match-job-description"
+                    rows="5"
+                    placeholder="Paste the full job posting requirements here..."
+                >{{ job_match_form.job_description.value|default_if_none:'' }}</textarea>
+                {% if job_match_form.job_description.errors %}
+                    {{ job_match_form.job_description.errors }}
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Match Job Description
+            </button>
+        </form>
+
+        {% if job_match_result %}
+            <div class="ai-result-card">
+                <div class="ats-score-row">
+                    <span class="ats-score-badge">
+                        Estimated Keyword Match: {{ job_match_result.match_percentage }}%
+                    </span>
+                </div>
+
+                <p class="ai-disclaimer">{{ job_match_result.disclaimer }}</p>
+                {% if job_match_result.notice %}
+                    <p class="ai-notice">{{ job_match_result.notice }}</p>
+                {% endif %}
+
+                <h3>Matching Skills</h3>
+                {% if job_match_result.matching_skills %}
+                    <div class="ai-chip-list">
+                        {% for skill in job_match_result.matching_skills %}
+                            <span class="ai-chip ai-chip-ok">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p>No direct skill matches detected yet.</p>
+                {% endif %}
+
+                <h3>Missing Skills</h3>
+                {% if job_match_result.missing_skills %}
+                    <div class="ai-chip-list">
+                        {% for skill in job_match_result.missing_skills %}
+                            <span class="ai-chip ai-chip-warn">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p>No obvious missing keywords detected.</p>
+                {% endif %}
+
+                {% if job_match_result.relevant_keywords %}
+                    <h3>Relevant Keywords in Job Posting</h3>
+                    <div class="ai-chip-list">
+                        {% for kw in job_match_result.relevant_keywords %}
+                            <span class="ai-chip">{{ kw }}</span>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <h3>Suggested Improvements</h3>
+                <ul class="ai-list">
+                    {% for item in job_match_result.suggested_improvements %}
+                        <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}

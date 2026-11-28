@@ -1,0 +1,359 @@
+<div
+    id="resume-preview-sheet"
+    class="resume-preview template-{{ resume.template }}"
+>
+
+    <!-- Resume Header -->
+
+    <div class="preview-header">
+
+        <h1 id="preview-name" class="preview-name">
+            {{ resume.full_name }}
+        </h1>
+
+        <div id="preview-contact" class="preview-contact">
+            {% if resume.email %}<span>{{ resume.email }}</span>{% endif %}{% if resume.phone %}{% if resume.email %}<span> | </span>{% endif %}<span>{{ resume.phone }}</span>{% endif %}{% if resume.location %}{% if resume.email or resume.phone %}<span> | </span>{% endif %}<span>{{ resume.location }}</span>{% endif %}{% if resume.linkedin %}{% if resume.email or resume.phone or resume.location %}<span> | </span>{% endif %}<a href="{{ resume.linkedin }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>{% endif %}{% if resume.github %}{% if resume.email or resume.phone or resume.location or resume.linkedin %}<span> | </span>{% endif %}<a href="{{ resume.github }}" target="_blank" rel="noopener noreferrer">GitHub</a>{% endif %}{% if resume.portfolio %}{% if resume.email or resume.phone or resume.location or resume.linkedin or resume.github %}<span> | </span>{% endif %}<a href="{{ resume.portfolio }}" target="_blank" rel="noopener noreferrer">Portfolio</a>{% endif %}
+        </div>
+
+    </div>
+
+
+    <!-- Summary -->
+
+    {% if is_editor or resume.summary %}
+        <div class="preview-section">
+
+            <h2>
+                Professional Summary
+            </h2>
+
+            <p id="preview-summary"
+               class="preview-summary">{{ resume.summary }}</p>
+
+        </div>
+    {% endif %}
+
+
+    <!-- ==========================================
+        EDUCATION PREVIEW
+        ========================================== -->
+
+    {% if is_editor or educations %}
+        <section class="preview-section">
+
+            <h2>Education</h2>
+
+            <div id="preview-education">
+
+                {% for education in educations %}
+
+                    <div
+                        class="preview-education-item"
+                        data-education-id="{{ education.id }}"
+                    >
+
+                        <strong>
+                            {{ education.degree }}
+                        </strong>
+
+                        <div>
+                            {{ education.institution }}
+                        </div>
+
+                        {% if education.field_of_study %}
+                            <div>
+                                {{ education.field_of_study }}
+                            </div>
+                        {% endif %}
+
+                        <div>
+                            {{ education.start_date|date:"M Y" }}
+                            -
+                            {% if education.end_date %}
+                                {{ education.end_date|date:"M Y" }}
+                            {% else %}
+                                Present
+                            {% endif %}
+                        </div>
+
+                        {% if education.description %}
+                            <p>{{ education.description }}</p>
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            {% if is_editor %}
+                <div
+                    id="preview-education-live"
+                    class="preview-education-item"
+                ></div>
+
+                <p
+                    id="preview-education-empty"
+                    class="preview-empty-state"
+                    {% if educations %}hidden{% endif %}
+                >
+                    No education added yet.
+                </p>
+            {% endif %}
+
+        </section>
+    {% endif %}
+
+
+    <!-- ==========================================
+        EXPERIENCE PREVIEW
+        ========================================== -->
+
+    {% if is_editor or experiences %}
+        <section class="preview-section">
+
+            <h2>Experience</h2>
+
+            <div id="preview-experience">
+
+                {% for experience in experiences %}
+
+                    <div
+                        class="preview-experience-item"
+                        data-experience-id="{{ experience.id }}"
+                    >
+
+                        <strong>
+                            {{ experience.position }}
+                        </strong>
+
+                        <div>
+                            {{ experience.company }}
+                        </div>
+
+                        <div>
+                            {{ experience.start_date|date:"M Y" }}
+                            -
+                            {% if experience.currently_working %}
+                                Present
+                            {% elif experience.end_date %}
+                                {{ experience.end_date|date:"M Y" }}
+                            {% endif %}
+                        </div>
+
+                        {% if experience.description %}
+                            <p>{{ experience.description }}</p>
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            {% if is_editor %}
+                <div
+                    id="preview-experience-live"
+                    class="preview-experience-item"
+                ></div>
+
+                <p
+                    id="preview-experience-empty"
+                    class="preview-empty-state"
+                    {% if experiences %}hidden{% endif %}
+                >
+                    No experience added yet.
+                </p>
+            {% endif %}
+
+        </section>
+    {% endif %}
+
+
+    <!-- ==========================================
+        PROJECTS PREVIEW
+        ========================================== -->
+
+    {% if is_editor or projects %}
+        <section class="preview-section">
+
+            <h2>Projects</h2>
+
+            <div id="preview-projects">
+
+                {% for project in projects %}
+
+                    <div
+                        class="preview-project-item"
+                        data-project-id="{{ project.id }}"
+                    >
+
+                        <strong class="preview-project-title">
+                            {{ project.title }}
+                        </strong>
+
+                        {% if project.description %}
+                            <p>{{ project.description }}</p>
+                        {% endif %}
+
+                        {% if project.technologies %}
+                            <div class="preview-project-meta">
+                                <span class="preview-inline-label">Technologies:</span>
+                                {{ project.technologies }}
+                            </div>
+                        {% endif %}
+
+                        {% if project.github_url or project.live_url %}
+                            <div class="preview-project-links">
+
+                                {% if project.github_url %}
+                                    <div>
+                                        <span class="preview-inline-label">GitHub:</span>
+                                        <a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer">View Code</a>
+                                    </div>
+                                {% endif %}
+
+                                {% if project.live_url %}
+                                    <div>
+                                        <span class="preview-inline-label">Live Demo:</span>
+                                        <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer">View Project</a>
+                                    </div>
+                                {% endif %}
+
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            {% if is_editor %}
+                <div
+                    id="preview-project-live"
+                    class="preview-project-item"
+                ></div>
+
+                <p
+                    id="preview-projects-empty"
+                    class="preview-empty-state"
+                    {% if projects %}hidden{% endif %}
+                >
+                    No projects added yet.
+                </p>
+            {% endif %}
+
+        </section>
+    {% endif %}
+
+
+    <!-- ==========================================
+        SKILLS PREVIEW
+        ========================================== -->
+
+    {% if is_editor or skills %}
+        <section class="preview-section">
+
+            <h2>Technical Skills</h2>
+
+            <div id="preview-skills">
+
+                {% for category, category_skills in grouped_skills %}
+
+                    <div class="preview-skill-group">
+
+                        <strong class="preview-skill-category">
+                            {{ category }}:
+                        </strong>
+
+                        <div>
+                            {% for skill in category_skills %}{{ skill.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            {% if is_editor %}
+                <p
+                    id="preview-skills-empty"
+                    class="preview-empty-state"
+                    {% if skills %}hidden{% endif %}
+                >
+                    No skills added yet.
+                </p>
+            {% endif %}
+
+        </section>
+    {% endif %}
+
+
+    <!-- ==========================================
+        CERTIFICATIONS PREVIEW
+        ========================================== -->
+
+    {% if is_editor or certifications %}
+        <section class="preview-section">
+
+            <h2>Certifications</h2>
+
+            <div id="preview-certifications">
+
+                {% for certification in certifications %}
+
+                    <div
+                        class="preview-certification-item"
+                        data-certification-id="{{ certification.id }}"
+                    >
+
+                        <strong class="preview-certification-title">
+                            {{ certification.name }}
+                        </strong>
+
+                        <div class="preview-certification-meta">
+                            <span class="preview-inline-label">Issued by:</span>
+                            {{ certification.organization }}
+                        </div>
+
+                        {% if certification.issue_date %}
+                            <div class="preview-certification-meta">
+                                <span class="preview-inline-label">Issue Date:</span>
+                                {{ certification.issue_date|date:"M Y" }}
+                            </div>
+                        {% endif %}
+
+                        {% if certification.credential_url %}
+                            <div class="preview-certification-links">
+                                <span class="preview-inline-label">Credential:</span>
+                                <a href="{{ certification.credential_url }}" target="_blank" rel="noopener noreferrer">View Certificate</a>
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            {% if is_editor %}
+                <div
+                    id="preview-certification-live"
+                    class="preview-certification-item"
+                ></div>
+
+                <p
+                    id="preview-certifications-empty"
+                    class="preview-empty-state"
+                    {% if certifications %}hidden{% endif %}
+                >
+                    No certifications added yet.
+                </p>
+            {% endif %}
+
+        </section>
+    {% endif %}
+
+</div>

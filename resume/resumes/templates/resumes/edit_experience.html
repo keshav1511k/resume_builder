@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Edit Experience</title>
+
+</head>
+
+<body>
+
+    <h1>Edit Experience</h1>
+
+    <h2>
+        {{ resume.title }}
+    </h2>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">
+            Save Changes
+        </button>
+
+    </form>
+
+    <br>
+
+    <a href="{% url 'edit_resume' resume.id %}">
+        Cancel
+    </a>
+
+<script>
+    const currentlyWorking = document.getElementById('id_currently_working');
+    const endDate = document.getElementById('id_end_date');
+
+    function toggleEndDate() {
+        if (!currentlyWorking || !endDate) return;
+        if (currentlyWorking.checked) {
+            endDate.value = '';
+            endDate.disabled = true;
+        } else {
+            endDate.disabled = false;
+        }
+    }
+
+    if (currentlyWorking) {
+        currentlyWorking.addEventListener('change', toggleEndDate);
+        toggleEndDate();
+    }
+</script>
+
+</body>
+
+</html>

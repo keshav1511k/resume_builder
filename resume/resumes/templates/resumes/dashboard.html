@@ -1,0 +1,136 @@
+{% extends 'main.html' %}
+
+{% block title %}Dashboard — ResumeCraft{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Welcome back, {{ request.user.first_name|default:request.user.username }}</h1>
+        <p class="page-subtitle">
+            Manage your resumes, track section completion, switch templates, and export A4 PDFs.
+        </p>
+    </div>
+
+    <div class="form-actions">
+        <a href="{% url 'template_gallery' %}" class="btn btn-secondary">
+            Browse Templates
+        </a>
+        <a href="{% url 'create_resume' %}" class="btn btn-primary">
+            + Create New Resume
+        </a>
+    </div>
+</div>
+
+{% if messages %}
+    <div class="alert-stack">
+        {% for message in messages %}
+            <div class="alert {% if 'error' in message.tags %}alert-error{% elif 'success' in message.tags %}alert-success{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<!-- Statistics Cards -->
+<section class="stats-grid" aria-label="Resume statistics">
+    <div class="card stat-card">
+        <div class="stat-label">Total Resumes</div>
+        <div class="stat-value">{{ total_resumes }}</div>
+        <div class="stat-hint">Saved in your workspace</div>
+    </div>
+
+    <div class="card stat-card">
+        <div class="stat-label">Avg. Completion</div>
+        <div class="stat-value">{{ avg_completion }}%</div>
+        <div class="stat-hint">Across core resume sections</div>
+    </div>
+
+    <div class="card stat-card">
+        <div class="stat-label">Templates Used</div>
+        <div class="stat-value">{{ templates_used }}</div>
+        <div class="stat-hint">Of 5 available A4 layouts</div>
+    </div>
+
+    <div class="card stat-card">
+        <div class="stat-label">Saved Entries</div>
+        <div class="stat-value">{{ total_sections }}</div>
+        <div class="stat-hint">Education, work, projects &amp; skills</div>
+    </div>
+</section>
+
+<div class="section-heading-row">
+    <h2>Recent Resumes</h2>
+    {% if total_resumes > 0 %}
+        <a href="{% url 'my_resumes' %}" class="btn btn-secondary btn-sm">
+            View All Resumes
+        </a>
+    {% endif %}
+</div>
+
+{% if resumes %}
+    <div class="resume-grid">
+        {% for resume in resumes %}
+            <article class="card resume-card">
+                <div>
+                    <div class="doc-mini-thumb thumb-{{ resume.template }}" aria-hidden="true">
+                        <div class="doc-mini-head">{{ resume.full_name|default:resume.title }}</div>
+                        <div class="doc-mini-bar w-60"></div>
+                        <div class="doc-mini-bar w-90"></div>
+                        <div class="doc-mini-bar w-75"></div>
+                        <div class="doc-mini-bar w-45"></div>
+                    </div>
+
+                    <h3>{{ resume.title }}</h3>
+                    <div class="resume-meta-row">
+                        <span class="badge badge-highlight">Template: {{ resume.get_template_display }}</span>
+                        <span>Updated {{ resume.updated_at|date:"M d, Y" }}</span>
+                    </div>
+
+                    <div class="completion-wrap">
+                        <div class="completion-label-row">
+                            <span>Completion</span>
+                            <span>{{ resume.completion_pct }}%</span>
+                        </div>
+                        <div class="completion-bar">
+                            <div class="completion-fill" style="width: {{ resume.completion_pct }}%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-actions">
+                    <a href="{% url 'edit_resume' resume.id %}" class="btn btn-primary btn-sm">
+                        Edit
+                    </a>
+                    <a href="{% url 'preview_resume' resume.id %}" class="btn btn-secondary btn-sm">
+                        Preview
+                    </a>
+                    <a href="{% url 'download_resume_pdf' resume.id %}" class="btn btn-secondary btn-sm">
+                        Download PDF
+                    </a>
+                    <a href="{% url 'ai_assistant' resume.id %}" class="btn btn-secondary btn-sm">
+                        AI &amp; ATS
+                    </a>
+                    <a href="{% url 'delete_resume' resume.id %}" class="btn btn-danger btn-sm">
+                        Delete
+                    </a>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card" style="text-align: center; padding: 48px 24px;">
+        <h2 style="margin-top: 0;">No resumes created yet</h2>
+        <p class="page-subtitle" style="margin-bottom: 20px;">
+            Start with a blank resume or pick one of our 5 printable templates.
+        </p>
+        <div class="form-actions" style="justify-content: center;">
+            <a href="{% url 'create_resume' %}" class="btn btn-primary">
+                Create Your First Resume
+            </a>
+            <a href="{% url 'template_gallery' %}" class="btn btn-secondary">
+                Explore Templates
+            </a>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

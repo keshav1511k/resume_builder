@@ -1,0 +1,29 @@
+{% extends 'main.html' %}
+
+{% block title %}Delete Resume — ResumeCraft{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Delete Resume</h1>
+        <p class="page-subtitle">Confirm permanent deletion of this resume.</p>
+    </div>
+    <a href="{% url 'my_resumes' %}" class="btn btn-secondary">Back to My Resumes</a>
+</div>
+
+<div class="card danger-zone-card" style="max-width: 560px;">
+    <p style="margin-top: 0;">
+        Are you sure you want to delete <strong>{{ resume.title }}</strong> and all of its saved education, experience, project, skill, and certification entries?
+    </p>
+
+    <form method="POST" class="form-actions">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">
+            Yes, Delete
+        </button>
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+            Cancel
+        </a>
+    </form>
+</div>
+{% endblock %}

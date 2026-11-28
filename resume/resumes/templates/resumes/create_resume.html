@@ -1,0 +1,91 @@
+{% extends 'main.html' %}
+
+{% block title %}Create Resume — ResumeCraft{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Create New Resume</h1>
+        <p class="page-subtitle">
+            Enter your core details to open the live A4 resume editor.
+        </p>
+    </div>
+    <a href="{% url 'dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+
+<div class="card" style="max-width: 820px;">
+    <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="template" value="{{ initial_template|default:'classic' }}">
+
+        {% if form.non_field_errors %}
+            {{ form.non_field_errors }}
+        {% endif %}
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="{{ form.title.id_for_label }}">Resume Title</label>
+                {{ form.title }}
+                {{ form.title.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.full_name.id_for_label }}">Full Name</label>
+                {{ form.full_name }}
+                {{ form.full_name.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.email.id_for_label }}">Email</label>
+                {{ form.email }}
+                {{ form.email.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.phone.id_for_label }}">Phone</label>
+                {{ form.phone }}
+                {{ form.phone.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.location.id_for_label }}">Location</label>
+                {{ form.location }}
+                {{ form.location.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.linkedin.id_for_label }}">LinkedIn URL</label>
+                {{ form.linkedin }}
+                {{ form.linkedin.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.github.id_for_label }}">GitHub URL</label>
+                {{ form.github }}
+                {{ form.github.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.portfolio.id_for_label }}">Portfolio URL</label>
+                {{ form.portfolio }}
+                {{ form.portfolio.errors }}
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.summary.id_for_label }}">Professional Summary</label>
+            {{ form.summary }}
+            {{ form.summary.errors }}
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                Create Resume
+            </button>
+            <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

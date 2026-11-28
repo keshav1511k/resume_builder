@@ -1,0 +1,10 @@
+.env
+resume/.env
+db.sqlite3
+resume/db.sqlite3
+resume/staticfiles/
+__pycache__/
+*.pyc
+myenv/
+.DS_Store
+**/.DS_Store
